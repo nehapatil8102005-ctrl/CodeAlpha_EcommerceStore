@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Orders</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="container">
+    <h2 class="title">My Orders</h2>
+    <div id="orders">Loading...</div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    async function loadOrders() {
+      if (!getToken()) {
+        window.location.href = 'login.html?redirect=orders.html';
+        return;
+      }
+
+      const res = await fetch(API + '/orders/my', {
+        headers: { Authorization: 'Bearer ' + getToken() },
+      });
+
+      if (res.status === 401) {
+        logout();
+        return;
+      }
+
+      const orders = await res.json();
+      const box = document.getElementById('orders');
+
+      if (orders.length === 0) {
+        box.innerHTML = '<p>No orders yet.</p>';
+        return;
+      }
+
+      box.innerHTML = orders
+        .map(
+          (o) => `
+        <div class="order">
+          <p><b>Order ID:</b> ${o._id}</p>
+          <p><b>Date:</b> ${new Date(o.createdAt).toLocaleString()}</p>
+          <p><b>Items:</b> ${o.items.map((i) => i.name + ' x ' + i.quantity).join(', ')}</p>
+          <p><b>Total:</b> ₹${o.total}</p>
+          <p><b>Address:</b> ${o.address}</p>
+          <p><b>Status:</b> ${o.status}</p>
+        </div>`
+        )
+        .join('');
+    }
+
+    loadOrders();
+  </script>
+</body>
+</html>

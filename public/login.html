@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="form-box" id="login-box">
+    <h2>Login</h2>
+    <p class="msg" id="login-msg"></p>
+    <input type="email" id="login-email" placeholder="Email" />
+    <input type="password" id="login-password" placeholder="Password" />
+    <button class="btn" onclick="login()">Login</button>
+    <p class="switch">New user? <a onclick="showRegister()">Register here</a></p>
+  </div>
+
+  <div class="form-box" id="register-box" style="display:none">
+    <h2>Register</h2>
+    <p class="msg" id="register-msg"></p>
+    <input type="text" id="reg-name" placeholder="Full name" />
+    <input type="email" id="reg-email" placeholder="Email" />
+    <input type="password" id="reg-password" placeholder="Password (min 6 characters)" />
+    <button class="btn" onclick="register()">Create Account</button>
+    <p class="switch">Already have an account? <a onclick="showLogin()">Login</a></p>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    function showRegister() {
+      document.getElementById('login-box').style.display = 'none';
+      document.getElementById('register-box').style.display = 'block';
+    }
+
+    function showLogin() {
+      document.getElementById('register-box').style.display = 'none';
+      document.getElementById('login-box').style.display = 'block';
+    }
+
+    async function register() {
+      const msg = document.getElementById('register-msg');
+      const name = document.getElementById('reg-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-password').value;
+
+      if (password.length < 6) {
+        msg.className = 'msg error';
+        msg.innerText = 'Password must be at least 6 characters';
+        return;
+      }
+
+      const res = await fetch(API + '/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        showLogin();
+        const loginMsg = document.getElementById('login-msg');
+        loginMsg.className = 'msg success';
+        loginMsg.innerText = 'Registration successful. Please login.';
+      } else {
+        msg.className = 'msg error';
+        msg.innerText = data.message;
+      }
+    }
+
+    async function login() {
+      const msg = document.getElementById('login-msg');
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+
+      const res = await fetch(API + '/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        const redirect = new URLSearchParams(window.location.search).get('redirect');
+        window.location.href = redirect || 'index.html';
+      } else {
+        msg.className = 'msg error';
+        msg.innerText = data.message;
+      }
+    }
+  </script>
+</body>
+</html>

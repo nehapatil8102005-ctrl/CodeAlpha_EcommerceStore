@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Store</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="container">
+    <h2 class="title">All Products</h2>
+    <div class="grid" id="products">Loading...</div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let products = [];
+
+    async function loadProducts() {
+      try {
+        const res = await fetch(API + '/products');
+        products = await res.json();
+        document.getElementById('products').innerHTML = products
+          .map(
+            (p) => `
+          <div class="card">
+            <a href="product.html?id=${p._id}">
+              <img src="${p.image}" alt="${p.name}" />
+              <h3>${p.name}</h3>
+            </a>
+            <p class="price">₹${p.price}</p>
+            <button class="btn" onclick="handleAdd('${p._id}')">Add to Cart</button>
+          </div>`
+          )
+          .join('');
+      } catch (err) {
+        document.getElementById('products').innerText = 'Could not load products';
+      }
+    }
+
+    function handleAdd(id) {
+      addToCart(products.find((p) => p._id === id));
+    }
+
+    loadProducts();
+  </script>
+</body>
+</html>

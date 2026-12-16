@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="container">
+    <div id="product">Loading...</div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    let currentProduct = null;
+
+    async function loadProduct() {
+      const id = new URLSearchParams(window.location.search).get('id');
+      try {
+        const res = await fetch(API + '/products/' + id);
+        if (!res.ok) throw new Error('Not found');
+        currentProduct = await res.json();
+        document.getElementById('product').innerHTML = `
+          <div class="detail">
+            <img src="${currentProduct.image}" alt="${currentProduct.name}" />
+            <div class="info">
+              <h1>${currentProduct.name}</h1>
+              <p>${currentProduct.description}</p>
+              <p class="price" style="font-size:24px">₹${currentProduct.price}</p>
+              <p>In stock: ${currentProduct.stock}</p>
+              <button class="btn" onclick="addToCart(currentProduct)">Add to Cart</button>
+            </div>
+          </div>`;
+      } catch (err) {
+        document.getElementById('product').innerText = 'Product not found';
+      }
+    }
+
+    loadProduct();
+  </script>
+</body>
+</html>

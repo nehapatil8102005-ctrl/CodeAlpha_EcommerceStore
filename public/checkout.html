@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <nav class="navbar" id="navbar"></nav>
+
+  <div class="form-box" id="checkout-box">
+    <h2>Checkout</h2>
+    <div id="order-summary"></div>
+    <p class="msg" id="msg"></p>
+    <textarea id="address" rows="3" placeholder="Delivery address"></textarea>
+    <button class="btn green" onclick="placeOrder()">Place Order</button>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script>
+    if (!getToken()) {
+      window.location.href = 'login.html?redirect=checkout.html';
+    }
+
+    const cart = getCart();
+    if (cart.length === 0) {
+      document.getElementById('checkout-box').innerHTML =
+        '<h2>Your cart is empty</h2><p><a href="index.html">Go shopping</a></p>';
+    } else {
+      const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+      document.getElementById('order-summary').innerHTML =
+        cart.map((i) => `<p>${i.name} x ${i.quantity} = ₹${i.price * i.quantity}</p>`).join('') +
+        `<h3 style="margin:12px 0">Total: ₹${total}</h3>`;
+    }
+
+    async function placeOrder() {
+      const msg = document.getElementById('msg');
+      const address = document.getElementById('address').value.trim();
+
+      if (!address) {
+        msg.className = 'msg error';
+        msg.innerText = 'Please enter your address';
+        return;
+      }
+
+      const items = getCart().map((i) => ({ productId: i._id, quantity: i.quantity }));
+
+      const res = await fetch(API + '/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + getToken(),
+        },
+        body: JSON.stringify({ items, address }),
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        saveCart([]);
+        document.getElementById('checkout-box').innerHTML =
+          `<h2>🎉 Order placed!</h2>
+           <p style="margin:12px 0">Total paid: ₹${data.total}</p>
+           <a class="btn" href="orders.html">View My Orders</a>`;
+      } else {
+        msg.className = 'msg error';
+        msg.innerText = data.message;
+        if (res.status === 401) {
+          logout();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
